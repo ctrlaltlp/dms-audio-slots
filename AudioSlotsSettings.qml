@@ -4,6 +4,7 @@ import qs.Common
 import qs.Modules.Plugins
 import qs.Services
 import qs.Widgets
+import qs.DCommon.Widgets
 
 PluginSettings {
     id: root
@@ -83,7 +84,7 @@ PluginSettings {
         color: Theme.surfaceVariantText
     }
 
-    DankButton {
+    DButton {
         text: "Refresh Device Lists"
         iconName: "refresh"
         onClicked: root.refreshDevices()
