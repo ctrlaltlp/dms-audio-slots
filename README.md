@@ -31,7 +31,7 @@ dms ipc audioAppMute toggle
 ## Manual Installation
 
 ```bash
-git clone https://github.com/lpv11/dms-audio-slots.git ~/.config/DankMaterialShell/plugins/dms-audio-slots
+git clone https://github.com/ctrlaltlp/dms-audio-slots.git ~/.config/DankMaterialShell/plugins/dms-audio-slots
 ```
 
 In Settings -> Plugins click Scan, then enable the plugin.
@@ -54,4 +54,4 @@ Restart dms with `dms restart` or from DMS power menu if it does not load.
 
 ## Settings screenshot
 
-![Alt text](https://github.com/lpv11/dms-audio-slots/blob/main/screenshot.png?raw=true&v=20260310 "")
+![Alt text](https://github.com/ctrlaltlp/dms-audio-slots/blob/main/screenshot.png?raw=true&v=20260310 "")

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Toggle mute for the sink input(s) that belong to the focused app window (Hyprland).
-# Dependencies: hyprctl, pactl, jq, awk
+# Dependencies: bash, hyprctl, pactl, jq, awk, ps
 
 require_cmds=(hyprctl pactl jq awk ps)
 for cmd in "${require_cmds[@]}"; do
@@ -58,6 +58,11 @@ get_sink_label() {
               t == "wine" || t == "wine64" ||
               index(t, "wineserver") > 0)
     }
+    function quoted(s) {
+      if (match(s, /"[^"]+"/))
+        return substr(s, RSTART + 1, RLENGTH - 2)
+      return ""
+    }
     function emit_best_label() {
       if (binary != "" && !is_generic_label(binary)) { print binary; return }
       if (media != "" && !is_generic_label(media)) { print media; return }
@@ -71,15 +76,15 @@ get_sink_label() {
       next
     }
     inblk && /application.process.binary/ {
-      if (match($0, /"([^"]+)"/, m)) binary = m[1]
+      binary = quoted($0)
       next
     }
     inblk && /application.name/ {
-      if (match($0, /"([^"]+)"/, m)) app = m[1]
+      app = quoted($0)
       next
     }
     inblk && /media.name/ {
-      if (match($0, /"([^"]+)"/, m)) media = m[1]
+      media = quoted($0)
       next
     }
     inblk && /^$/ {
@@ -194,6 +199,11 @@ sink_inputs=$(get_sink_inputs)
 
 # Parse sink-input blocks and score matches.
 awk_matcher='
+  function quoted(s) {
+    if (match(s, /"[^"]+"/))
+      return substr(s, RSTART + 1, RLENGTH - 2)
+    return ""
+  }
   BEGIN {
     split(target_pid_csv, pid_arr, ",")
     for (i in pid_arr) {
@@ -252,19 +262,19 @@ awk_matcher='
     next
   }
   /application.process.id/ {
-    if (match($0, /"([0-9]+)"/, m)) pid=m[1]
+    pid = quoted($0)
     next
   }
   /application.name/ {
-    if (match($0, /"([^"]+)"/, m)) name=m[1]
+    name = quoted($0)
     next
   }
   /application.process.binary/ {
-    if (match($0, /"([^"]+)"/, m)) binary=m[1]
+    binary = quoted($0)
     next
   }
   /media.name/ {
-    if (match($0, /"([^"]+)"/, m)) media=m[1]
+    media = quoted($0)
     next
   }
   /^$/ { flush() }

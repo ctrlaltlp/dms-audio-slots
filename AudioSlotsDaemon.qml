@@ -12,7 +12,10 @@ PluginComponent {
 
     readonly property string pluginIdValue: "audioSlots"
     readonly property string homeDir: Quickshell.env("HOME") || ""
-    readonly property string appMuteScriptPath: homeDir + "/.config/DankMaterialShell/plugins/dms-audio-slots/assets/toggle-focused-mute.sh"
+    readonly property string appMuteScriptPath: {
+        const pluginDir = pluginService ? pluginService.getPluginPath(pluginIdValue) : "";
+        return pluginDir ? pluginDir + "/assets/toggle-focused-mute.sh" : "";
+    }
     readonly property Toplevel activeWindow: ToplevelManager.activeToplevel
     readonly property string notificationMode: pluginData.notificationMode || "desktop"
     property var activeDesktopEntry: null
@@ -131,11 +134,15 @@ PluginComponent {
     }
 
     function runAppMute() {
+        if (!appMuteScriptPath) {
+            sendNotification("Audio App Mute", "Plugin path not available.", true);
+            return;
+        }
         const appId = activeWindow?.appId || "";
         const title = activeWindow?.title || "";
         const appName = appId ? Paths.getAppName(appId, activeDesktopEntry) : "";
         const pid = activeWindow?.pid !== undefined ? String(activeWindow.pid) : "";
-        Quickshell.execDetached(["/bin/sh", appMuteScriptPath, appId, title, appName, pid, notificationMode]);
+        Quickshell.execDetached(["bash", appMuteScriptPath, appId, title, appName, pid, notificationMode]);
     }
 
     IpcHandler {
